@@ -49,10 +49,13 @@ public class GeneradorClientes {
      * <p>
      * Los precios son múltiplos del paso del nivel. El pago nunca incluye
      * piezas sobrantes, salvo en los clientes que redondean (regla R5).
+     * Solo se crea un {@link ClienteRedondeador} cuando el redondeo
+     * realmente agrega monedas; si el vuelto ya era múltiplo de $1.000, el
+     * cliente es un {@link ClienteNormal}.
      * </p>
      *
      * @param configuracion parámetros del nivel
-     * @return nuevo cliente
+     * @return nuevo cliente, normal o redondeador
      */
     public Cliente generar(ConfiguracionNivel configuracion) {
         int cantidad = configuracion.getMinProductos()
@@ -68,13 +71,15 @@ public class GeneradorClientes {
         }
         Compra compra = new Compra(productos);
 
-        Efectivo pago = generarPago(compra.getTotal());
-        boolean redondea = false;
-        if (azar.nextDouble() < configuracion.getProbabilidadRedondeo()) {
-            redondea = redondear(pago, compra.getTotal());
-        }
+        int total = compra.getTotal();
+        Efectivo pago = Cliente.generarPago(total, azar);
+        double paciencia = configuracion.getPacienciaSegundos();
         contador++;
-        return new Cliente(contador, compra, pago, redondea, configuracion.getPacienciaSegundos());
+        if (azar.nextDouble() < configuracion.getProbabilidadRedondeo()
+                && ClienteRedondeador.redondear(pago, total)) {
+            return new ClienteRedondeador(contador, compra, pago, paciencia);
+        }
+        return new ClienteNormal(contador, compra, pago, paciencia);
     }
 
     /**
@@ -85,97 +90,5 @@ public class GeneradorClientes {
      */
     public double proximoIntervalo(ConfiguracionNivel configuracion) {
         return configuracion.getIntervaloLlegadaSegundos() * (0.7 + 0.6 * azar.nextDouble());
-    }
-
-    /**
-     * Genera un pago que cubre el total sin piezas sobrantes: si se retira
-     * cualquier billete o moneda, el valor restante ya no alcanza el total
-     * (regla R4).
-     *
-     * @param total total de la compra, múltiplo de 50 y mayor que cero
-     * @return efectivo con el que paga el cliente
-     * @throws IllegalArgumentException si el total no es válido
-     */
-    public Efectivo generarPago(int total) {
-        if (total <= 0 || total % 50 != 0) {
-            throw new IllegalArgumentException("El total debe ser un múltiplo de 50 mayor que cero");
-        }
-        List<Denominacion> piezas = new ArrayList<>();
-        int restante = total;
-        while (restante > 0) {
-            List<Denominacion> menoresOIguales = new ArrayList<>();
-            Denominacion siguienteMayor = null;
-            for (Denominacion d : Denominacion.values()) {
-                if (d.getValor() <= restante) {
-                    menoresOIguales.add(d);
-                } else {
-                    siguienteMayor = d;
-                }
-            }
-            if (siguienteMayor != null
-                    && (menoresOIguales.isEmpty() || azar.nextDouble() < 0.6)) {
-                piezas.add(siguienteMayor);
-                break;
-            }
-            Denominacion elegida;
-            if (menoresOIguales.size() == 1 || azar.nextDouble() < 0.7) {
-                elegida = menoresOIguales.get(0);
-            } else {
-                elegida = menoresOIguales.get(azar.nextInt(Math.min(3, menoresOIguales.size())));
-            }
-            piezas.add(elegida);
-            restante -= elegida.getValor();
-        }
-        quitarSobrantes(piezas, total);
-        Efectivo pago = new Efectivo();
-        for (Denominacion d : piezas) {
-            pago.agregar(d);
-        }
-        return pago;
-    }
-
-    /**
-     * Elimina las piezas que sobran para que ninguna se pueda retirar sin
-     * dejar de cubrir el total.
-     *
-     * @param piezas piezas del pago (se modifica la lista)
-     * @param total  total de la compra
-     */
-    private void quitarSobrantes(List<Denominacion> piezas, int total) {
-        piezas.sort((a, b) -> Integer.compare(a.getValor(), b.getValor()));
-        int suma = 0;
-        for (Denominacion d : piezas) {
-            suma += d.getValor();
-        }
-        boolean huboCambio = true;
-        while (huboCambio) {
-            huboCambio = false;
-            for (int i = 0; i < piezas.size(); i++) {
-                if (suma - piezas.get(i).getValor() >= total) {
-                    suma -= piezas.get(i).getValor();
-                    piezas.remove(i);
-                    huboCambio = true;
-                    break;
-                }
-            }
-        }
-    }
-
-    /**
-     * Agrega al pago las monedas necesarias para que el vuelto sea un
-     * múltiplo de $1.000 (regla R5).
-     *
-     * @param pago  pago del cliente (se modifica)
-     * @param total total de la compra
-     * @return {@code true} si se agregaron piezas; {@code false} si el vuelto
-     *         ya era múltiplo de $1.000
-     */
-    private boolean redondear(Efectivo pago, int total) {
-        int resto = (pago.total() - total) % 1000;
-        if (resto == 0) {
-            return false;
-        }
-        pago.agregarTodo(Efectivo.conMenorCantidadDePiezas(1000 - resto));
-        return true;
     }
 }

@@ -69,7 +69,7 @@ class GeneradorFijo extends GeneradorClientes {
     }
 
     /**
-     * Crea un cliente con un único producto.
+     * Crea un cliente normal con un único producto.
      *
      * @param numero    número del cliente
      * @param total     precio del único producto (total de la compra)
@@ -78,7 +78,7 @@ class GeneradorFijo extends GeneradorClientes {
      * @return cliente de prueba
      */
     static Cliente cliente(int numero, int total, Efectivo pago, double paciencia) {
-        return new Cliente(numero, new Compra(List.of(new Producto("Producto", total))),
-                pago, false, paciencia);
+        return new ClienteNormal(numero, new Compra(List.of(new Producto("Producto", total))),
+                pago, paciencia);
     }
 }

@@ -2,6 +2,7 @@ package co.edu.poli.mathshoprush.modelo;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -81,5 +82,34 @@ class ClienteTest {
         assertThrows(IllegalArgumentException.class,
                 () -> c.cambiarPago(GeneradorFijo.pago(Denominacion.BILLETE_5000, Denominacion.MONEDA_1000)));
         assertEquals(5500, c.getPago().total());
+    }
+
+    /**
+     * R4: el pago armado cubre el total y ninguna pieza sobra.
+     */
+    @Test
+    void generarPagoNoTienePiezasSobrantes() {
+        Random azar = new Random(7);
+        for (int total = 50; total <= 100000; total += 50) {
+            Efectivo pago = Cliente.generarPago(total, azar);
+            assertTrue(pago.total() >= total);
+            for (Denominacion d : Denominacion.values()) {
+                if (pago.cantidad(d) > 0) {
+                    Efectivo menos = pago.copia();
+                    menos.quitar(d);
+                    assertTrue(menos.total() < total, "sobra una pieza de " + d + " para " + total);
+                }
+            }
+        }
+    }
+
+    /**
+     * El total del pago debe ser un múltiplo de 50 mayor que cero.
+     */
+    @Test
+    void generarPagoValidaElTotal() {
+        Random azar = new Random(1);
+        assertThrows(IllegalArgumentException.class, () -> Cliente.generarPago(0, azar));
+        assertThrows(IllegalArgumentException.class, () -> Cliente.generarPago(75, azar));
     }
 }
