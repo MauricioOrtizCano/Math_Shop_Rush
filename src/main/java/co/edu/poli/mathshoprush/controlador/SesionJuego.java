@@ -1,7 +1,10 @@
 package co.edu.poli.mathshoprush.controlador;
 
+import co.edu.poli.mathshoprush.modelo.Efectivo;
 import co.edu.poli.mathshoprush.modelo.GeneradorClientes;
+import co.edu.poli.mathshoprush.modelo.Jornada;
 import co.edu.poli.mathshoprush.modelo.Partida;
+import co.edu.poli.mathshoprush.modelo.ResumenJornada;
 
 import java.util.Random;
 
@@ -26,6 +29,12 @@ public final class SesionJuego {
      * Partida que se está jugando. Se reemplaza con {@link #nuevaPartida()}.
      */
     private Partida partida;
+
+    /**
+     * Resumen de la última jornada cerrada, que muestra la pantalla de
+     * resumen. Es {@code null} si todavía no se ha cerrado ninguna.
+     */
+    private ResumenJornada ultimoResumen;
 
     /**
      * Crea la sesión con una partida nueva. Es privado para que nadie más
@@ -54,10 +63,57 @@ public final class SesionJuego {
     }
 
     /**
+     * Devuelve el resumen de la última jornada cerrada.
+     *
+     * @return último resumen, o {@code null} si aún no se ha cerrado ninguna
+     *         jornada en esta partida
+     */
+    public ResumenJornada getUltimoResumen() {
+        return ultimoResumen;
+    }
+
+    /**
      * Empieza una partida nueva desde el nivel 1, con la caja fuerte en $0,
      * y descarta la anterior. Los clientes se generan al azar.
      */
     public void nuevaPartida() {
         partida = new Partida(new GeneradorClientes(new Random()));
+        ultimoResumen = null;
+    }
+
+    /**
+     * Abre la siguiente jornada de la partida.
+     * <p>
+     * En la primera jornada la caja abre con la base inicial del juego
+     * (R19). En las siguientes, mientras no exista la pantalla de
+     * preparación de la caja, se retira de la caja fuerte una base igual a
+     * la inicial si el saldo alcanza, o se abre sin base si no (R20).
+     * </p>
+     *
+     * @return la jornada abierta
+     * @throws IllegalStateException si la partida ya se completó o hay una
+     *                               jornada sin cerrar
+     */
+    public Jornada iniciarJornada() {
+        if (partida.esPrimeraJornada()) {
+            return partida.iniciarJornada(null);
+        }
+        Efectivo base = Partida.baseInicial();
+        if (base.total() > partida.getSaldoCajaFuerte()) {
+            base = new Efectivo();
+        }
+        return partida.iniciarJornada(base);
+    }
+
+    /**
+     * Cierra la jornada que terminó: deposita la caja en la caja fuerte,
+     * avanza de nivel si corresponde (R17, R18) y guarda el resumen.
+     *
+     * @return resumen de la jornada cerrada
+     * @throws IllegalStateException si no hay una jornada terminada por cerrar
+     */
+    public ResumenJornada cerrarJornada() {
+        ultimoResumen = partida.finalizarJornada();
+        return ultimoResumen;
     }
 }

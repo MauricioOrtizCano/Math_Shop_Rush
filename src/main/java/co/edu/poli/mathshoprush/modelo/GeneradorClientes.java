@@ -30,7 +30,8 @@ public class GeneradorClientes {
     private final Random azar;
 
     /**
-     * Cantidad de clientes generados hasta ahora.
+     * Cantidad de clientes generados desde el inicio de la jornada; se usa
+     * como número del cliente.
      */
     private int contador;
 
@@ -42,6 +43,14 @@ public class GeneradorClientes {
      */
     public GeneradorClientes(Random azar) {
         this.azar = Objects.requireNonNull(azar, "azar");
+    }
+
+    /**
+     * Vuelve a numerar los clientes desde 1. Se llama al empezar cada
+     * jornada, para que el primer cliente del día sea el número 1.
+     */
+    public void reiniciarNumeracion() {
+        contador = 0;
     }
 
     /**

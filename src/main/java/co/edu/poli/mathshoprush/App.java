@@ -4,6 +4,8 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -20,12 +22,12 @@ import java.io.IOException;
 public class App extends Application {
 
     /**
-     * Ancho de la ventana del juego, en píxeles.
+     * Ancho máximo de la ventana del juego, en píxeles.
      */
     private static final int ANCHO = 1024;
 
     /**
-     * Alto de la ventana del juego, en píxeles.
+     * Alto máximo de la ventana del juego, en píxeles.
      */
     private static final int ALTO = 768;
 
@@ -35,16 +37,22 @@ public class App extends Application {
     private static Scene scene;
 
     /**
-     * Abre la ventana del juego mostrando el menú de inicio.
+     * Abre la ventana del juego mostrando el menú de inicio. La ventana se
+     * ajusta al área disponible de la pantalla (sin la barra de tareas) y
+     * aparece centrada, para que siempre se vea completa y se pueda mover.
      *
      * @param stage ventana principal que entrega JavaFX
      * @throws IOException si no se puede cargar el archivo FXML del menú
      */
     @Override
     public void start(Stage stage) throws IOException {
-        scene = new Scene(loadFXML("vista/menu"), ANCHO, ALTO);
+        Rectangle2D area = Screen.getPrimary().getVisualBounds();
+        double ancho = Math.min(ANCHO, area.getWidth() * 0.95);
+        double alto = Math.min(ALTO, area.getHeight() * 0.9);
+        scene = new Scene(loadFXML("vista/menu"), ancho, alto);
         stage.setTitle("Math Shop Rush");
         stage.setScene(scene);
+        stage.centerOnScreen();
         stage.show();
     }
 

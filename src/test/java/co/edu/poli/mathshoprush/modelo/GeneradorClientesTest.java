@@ -13,6 +13,20 @@ import org.junit.jupiter.api.Test;
 class GeneradorClientesTest {
 
     /**
+     * Los clientes se numeran de forma consecutiva y, al reiniciar la
+     * numeración (al empezar una jornada), el siguiente vuelve a ser el 1.
+     */
+    @Test
+    void reiniciarNumeracionVuelveAEmpezarEnUno() {
+        GeneradorClientes gen = new GeneradorClientes(new Random(3));
+        ConfiguracionNivel cfg = ConfiguracionNivel.deNivel(1);
+        assertEquals(1, gen.generar(cfg).getNumero());
+        assertEquals(2, gen.generar(cfg).getNumero());
+        gen.reiniciarNumeracion();
+        assertEquals(1, gen.generar(cfg).getNumero());
+    }
+
+    /**
      * Los clientes cumplen los parámetros de cada nivel y el pago cubre la compra.
      */
     @Test

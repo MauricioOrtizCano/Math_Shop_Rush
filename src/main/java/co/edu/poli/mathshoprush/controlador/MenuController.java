@@ -1,24 +1,26 @@
 package co.edu.poli.mathshoprush.controlador;
 
+import co.edu.poli.mathshoprush.App;
 import javafx.fxml.FXML;
+
+import java.io.IOException;
 
 /**
  * Controlador del menú de inicio.
- * <p>
- * Versión provisional del esqueleto: el botón "Jugar" empieza una partida
- * nueva. La navegación a la preparación de la caja y a la tienda se agrega
- * cuando existan esas pantallas.
- * </p>
  */
 public class MenuController {
 
     /**
-     * Empieza una partida nueva cuando el jugador presiona "Jugar".
+     * Empieza una partida nueva y abre la tienda en la primera jornada
+     * cuando el jugador presiona "Jugar".
+     *
+     * @throws IOException si no se puede cargar la pantalla de la tienda
      */
     @FXML
-    private void jugar() {
+    private void jugar() throws IOException {
         SesionJuego sesion = SesionJuego.getInstancia();
         sesion.nuevaPartida();
-        System.out.println("Partida nueva en el nivel " + sesion.getPartida().getNivel());
+        sesion.iniciarJornada();
+        App.setRoot("vista/tienda");
     }
 }
