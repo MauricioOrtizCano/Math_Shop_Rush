@@ -78,4 +78,52 @@ class ClienteRedondeadorTest {
         assertEquals(5500, c.getPago().total());
         assertTrue(c.isRedondea());
     }
+
+    /**
+     * R5: un cliente redondeador no se puede crear si su vuelto no es
+     * múltiplo de $1.000.
+     */
+    @Test
+    void rechazaUnVueltoQueNoEsMultiploDeMil() {
+        Efectivo pago = GeneradorFijo.pago(Denominacion.BILLETE_10000);
+        assertThrows(IllegalArgumentException.class,
+                () -> new ClienteRedondeador(1, compra(5300), pago, 60));
+    }
+
+    /**
+     * Con el redondeo hecho, el cliente se crea sin problema.
+     */
+    @Test
+    void aceptaUnVueltoMultiploDeMil() {
+        Efectivo pago = GeneradorFijo.pago(Denominacion.BILLETE_10000);
+        assertTrue(ClienteRedondeador.redondear(pago, 5300));
+        Cliente c = new ClienteRedondeador(1, compra(5300), pago, 60);
+        assertEquals(5000, c.getVueltoEsperado());
+    }
+
+    /**
+     * El redondeador avisa que puso monedas de más para que el vuelto quede
+     * redondo.
+     */
+    @Test
+    void suFraseExplicaElRedondeo() {
+        Efectivo pago = GeneradorFijo.pago(Denominacion.BILLETE_10000,
+                Denominacion.MONEDA_200, Denominacion.MONEDA_100);
+        Cliente c = new ClienteRedondeador(1, compra(5300), pago, 60);
+        assertEquals("Tome, le pago con un billete de $10.000, una moneda de $200 y una moneda de $100. "
+                + "Le doy monedas de más para que me devuelva justo $5.000.", c.frasePago());
+    }
+
+    /**
+     * Después de pedir sencillo ya no redondea, y su frase solo describe el
+     * nuevo pago.
+     */
+    @Test
+    void suFraseCambiaDespuesDePedirSencillo() {
+        Efectivo pago = GeneradorFijo.pago(Denominacion.BILLETE_10000,
+                Denominacion.MONEDA_200, Denominacion.MONEDA_100);
+        Cliente c = new ClienteRedondeador(1, compra(5300), pago, 60);
+        c.cambiarPago(GeneradorFijo.pago(Denominacion.BILLETE_5000, Denominacion.MONEDA_500));
+        assertEquals("Tome, le pago con un billete de $5.000 y una moneda de $500.", c.frasePago());
+    }
 }

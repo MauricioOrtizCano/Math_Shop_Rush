@@ -89,6 +89,20 @@ class GeneradorClientesTest {
     }
 
     /**
+     * Cada cliente generado tiene una frase de pago, y solo los que
+     * redondean lo mencionan.
+     */
+    @Test
+    void cadaClienteTieneSuFraseDePago() {
+        GeneradorClientes gen = new GeneradorClientes(new Random(41));
+        for (int i = 0; i < 300; i++) {
+            Cliente c = gen.generar(ConfiguracionNivel.deNivel(4));
+            assertTrue(c.frasePago().startsWith("Tome, le pago con "));
+            assertEquals(c.isRedondea(), c.frasePago().contains("monedas de más"));
+        }
+    }
+
+    /**
      * Con la misma semilla se generan los mismos clientes.
      */
     @Test
