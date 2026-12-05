@@ -1,12 +1,21 @@
 package co.edu.poli.mathshoprush.modelo;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 /**
  * Cliente de la tienda: tiene una compra, un pago (billetes y monedas) y
  * una barra de paciencia que disminuye mientras espera.
+ * <p>
+ * Es una clase abstracta: cada tipo de cliente ({@link ClienteNormal} y
+ * {@link ClienteRedondeador}) indica si su pago incluye piezas extra para
+ * que el vuelto sea redondo. Aquí también está el algoritmo que arma un
+ * pago sin piezas sobrantes, que las dos subclases comparten.
+ * </p>
  */
-public class Cliente {
+public abstract class Cliente {
 
     /**
      * Número consecutivo del cliente dentro de la partida.
@@ -24,11 +33,6 @@ public class Cliente {
     private Efectivo pago;
 
     /**
-     * Indica si el cliente agregó piezas para redondear el vuelto.
-     */
-    private boolean redondea;
-
-    /**
      * Paciencia con la que llega, en segundos.
      */
     private final double pacienciaMaxima;
@@ -39,20 +43,17 @@ public class Cliente {
     private double pacienciaActual;
 
     /**
-     * Crea un cliente.
+     * Crea un cliente. Solo lo llaman las subclases.
      *
      * @param numero          número consecutivo del cliente
      * @param compra          compra que va a pagar, no nula
      * @param pago            efectivo con el que paga; su valor debe ser
      *                        igual o mayor al total de la compra
-     * @param redondea        {@code true} si el pago incluye piezas extra
-     *                        para que el vuelto sea múltiplo de $1.000
      * @param pacienciaMaxima paciencia inicial en segundos, mayor que cero
      * @throws IllegalArgumentException si el pago no cubre la compra o la
      *                                  paciencia no es positiva
      */
-    public Cliente(int numero, Compra compra, Efectivo pago, boolean redondea,
-            double pacienciaMaxima) {
+    protected Cliente(int numero, Compra compra, Efectivo pago, double pacienciaMaxima) {
         Objects.requireNonNull(compra, "compra");
         Objects.requireNonNull(pago, "pago");
         if (pago.total() < compra.getTotal()) {
@@ -64,7 +65,6 @@ public class Cliente {
         this.numero = numero;
         this.compra = compra;
         this.pago = pago.copia();
-        this.redondea = redondea;
         this.pacienciaMaxima = pacienciaMaxima;
         this.pacienciaActual = pacienciaMaxima;
     }
@@ -106,13 +106,13 @@ public class Cliente {
     }
 
     /**
-     * Indica si el cliente agregó piezas para redondear el vuelto.
+     * Indica si este cliente es de los que agregan piezas para redondear el
+     * vuelto. Depende del tipo de cliente y no cambia aunque luego pida
+     * sencillo con {@link #cambiarPago(Efectivo)}.
      *
      * @return {@code true} si es un cliente que redondea
      */
-    public boolean isRedondea() {
-        return redondea;
-    }
+    public abstract boolean isRedondea();
 
     /**
      * Devuelve la paciencia inicial del cliente.
@@ -181,6 +181,80 @@ public class Cliente {
             throw new IllegalArgumentException("El nuevo pago no puede ser mayor que el anterior");
         }
         this.pago = nuevoPago.copia();
-        this.redondea = false;
+    }
+
+    /**
+     * Genera un pago que cubre el total sin piezas sobrantes: si se retira
+     * cualquier billete o moneda, el valor restante ya no alcanza el total
+     * (regla R4).
+     *
+     * @param total total de la compra, múltiplo de 50 y mayor que cero
+     * @param azar  fuente de aleatoriedad
+     * @return efectivo con el que pagaría el cliente
+     * @throws IllegalArgumentException si el total no es válido
+     */
+    protected static Efectivo generarPago(int total, Random azar) {
+        if (total <= 0 || total % 50 != 0) {
+            throw new IllegalArgumentException("El total debe ser un múltiplo de 50 mayor que cero");
+        }
+        List<Denominacion> piezas = new ArrayList<>();
+        int restante = total;
+        while (restante > 0) {
+            List<Denominacion> menoresOIguales = new ArrayList<>();
+            Denominacion siguienteMayor = null;
+            for (Denominacion d : Denominacion.values()) {
+                if (d.getValor() <= restante) {
+                    menoresOIguales.add(d);
+                } else {
+                    siguienteMayor = d;
+                }
+            }
+            if (siguienteMayor != null
+                    && (menoresOIguales.isEmpty() || azar.nextDouble() < 0.6)) {
+                piezas.add(siguienteMayor);
+                break;
+            }
+            Denominacion elegida;
+            if (menoresOIguales.size() == 1 || azar.nextDouble() < 0.7) {
+                elegida = menoresOIguales.get(0);
+            } else {
+                elegida = menoresOIguales.get(azar.nextInt(Math.min(3, menoresOIguales.size())));
+            }
+            piezas.add(elegida);
+            restante -= elegida.getValor();
+        }
+        quitarSobrantes(piezas, total);
+        Efectivo pago = new Efectivo();
+        for (Denominacion d : piezas) {
+            pago.agregar(d);
+        }
+        return pago;
+    }
+
+    /**
+     * Elimina las piezas que sobran para que ninguna se pueda retirar sin
+     * dejar de cubrir el total.
+     *
+     * @param piezas piezas del pago (se modifica la lista)
+     * @param total  total de la compra
+     */
+    private static void quitarSobrantes(List<Denominacion> piezas, int total) {
+        piezas.sort((a, b) -> Integer.compare(a.getValor(), b.getValor()));
+        int suma = 0;
+        for (Denominacion d : piezas) {
+            suma += d.getValor();
+        }
+        boolean huboCambio = true;
+        while (huboCambio) {
+            huboCambio = false;
+            for (int i = 0; i < piezas.size(); i++) {
+                if (suma - piezas.get(i).getValor() >= total) {
+                    suma -= piezas.get(i).getValor();
+                    piezas.remove(i);
+                    huboCambio = true;
+                    break;
+                }
+            }
+        }
     }
 }

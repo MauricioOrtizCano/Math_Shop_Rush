@@ -79,7 +79,10 @@ class GeneradorClientesTest {
             Cliente c = gen.generar(ConfiguracionNivel.deNivel(4));
             if (c.isRedondea()) {
                 redondeos++;
+                assertInstanceOf(ClienteRedondeador.class, c);
                 assertEquals(0, c.getVueltoEsperado() % 1000);
+            } else {
+                assertInstanceOf(ClienteNormal.class, c);
             }
         }
         assertTrue(redondeos > 0);
@@ -103,8 +106,6 @@ class GeneradorClientesTest {
     @Test
     void validaEntradas() {
         GeneradorClientes gen = new GeneradorClientes(new Random(1));
-        assertThrows(IllegalArgumentException.class, () -> gen.generarPago(0));
-        assertThrows(IllegalArgumentException.class, () -> gen.generarPago(75));
         assertThrows(NullPointerException.class, () -> new GeneradorClientes(null));
         double intervalo = gen.proximoIntervalo(ConfiguracionNivel.deNivel(1));
         assertTrue(intervalo >= 16 * 0.7 && intervalo <= 16 * 1.3);

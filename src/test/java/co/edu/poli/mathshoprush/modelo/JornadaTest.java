@@ -202,8 +202,8 @@ class JornadaTest {
     void clienteQueRedondea() {
         Efectivo pago = GeneradorFijo.pago(Denominacion.BILLETE_10000,
                 Denominacion.MONEDA_100, Denominacion.MONEDA_100, Denominacion.MONEDA_100);
-        Cliente c = new Cliente(1, new Compra(java.util.List.of(new Producto("Pan", TOTAL))),
-                pago, true, 60);
+        Cliente c = new ClienteRedondeador(1, new Compra(java.util.List.of(new Producto("Pan", TOTAL))),
+                pago, 60);
         assertTrue(c.isRedondea());
         assertEquals(5000, c.getVueltoEsperado());
     }
