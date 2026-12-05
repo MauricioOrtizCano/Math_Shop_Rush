@@ -75,9 +75,12 @@ public class GeneradorClientes {
         Efectivo pago = Cliente.generarPago(total, azar);
         double paciencia = configuracion.getPacienciaSegundos();
         contador++;
-        if (azar.nextDouble() < configuracion.getProbabilidadRedondeo()
-                && ClienteRedondeador.redondear(pago, total)) {
-            return new ClienteRedondeador(contador, compra, pago, paciencia);
+        int montoRedondeo = 0;
+        if (azar.nextDouble() < configuracion.getProbabilidadRedondeo()) {
+            montoRedondeo = ClienteRedondeador.redondear(pago, total);
+        }
+        if (montoRedondeo > 0) {
+            return new ClienteRedondeador(contador, compra, pago, montoRedondeo, paciencia);
         }
         return new ClienteNormal(contador, compra, pago, paciencia);
     }
