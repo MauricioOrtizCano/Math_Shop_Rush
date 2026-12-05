@@ -79,7 +79,8 @@ class GeneradorClientesTest {
             Cliente c = gen.generar(ConfiguracionNivel.deNivel(4));
             if (c.isRedondea()) {
                 redondeos++;
-                assertInstanceOf(ClienteRedondeador.class, c);
+                ClienteRedondeador r = assertInstanceOf(ClienteRedondeador.class, c);
+                assertTrue(r.getMontoRedondeo() > 0 && r.getMontoRedondeo() < 1000);
                 assertEquals(0, c.getVueltoEsperado() % 1000);
             } else {
                 assertInstanceOf(ClienteNormal.class, c);
@@ -98,7 +99,7 @@ class GeneradorClientesTest {
         for (int i = 0; i < 300; i++) {
             Cliente c = gen.generar(ConfiguracionNivel.deNivel(4));
             assertTrue(c.frasePago().startsWith("Tome, le pago con "));
-            assertEquals(c.isRedondea(), c.frasePago().contains("monedas de más"));
+            assertEquals(c.isRedondea(), c.frasePago().contains(" más para que me devuelva justo "));
         }
     }
 
