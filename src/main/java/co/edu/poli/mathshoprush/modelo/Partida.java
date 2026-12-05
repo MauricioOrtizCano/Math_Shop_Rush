@@ -118,6 +118,7 @@ public class Partida {
             cajaFuerte.retirar(pedido);
             cajaInicial = pedido.copia();
         }
+        generador.reiniciarNumeracion();
         jornadaActual = new Jornada(ConfiguracionNivel.deNivel(nivel), cajaInicial,
                 cajaFuerte, generador);
         jornadaFinalizada = false;
