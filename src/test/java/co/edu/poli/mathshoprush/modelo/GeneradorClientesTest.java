@@ -79,13 +79,28 @@ class GeneradorClientesTest {
             Cliente c = gen.generar(ConfiguracionNivel.deNivel(4));
             if (c.isRedondea()) {
                 redondeos++;
-                assertInstanceOf(ClienteRedondeador.class, c);
+                ClienteRedondeador r = assertInstanceOf(ClienteRedondeador.class, c);
+                assertTrue(r.getMontoRedondeo() > 0 && r.getMontoRedondeo() < 1000);
                 assertEquals(0, c.getVueltoEsperado() % 1000);
             } else {
                 assertInstanceOf(ClienteNormal.class, c);
             }
         }
         assertTrue(redondeos > 0);
+    }
+
+    /**
+     * Cada cliente generado tiene una frase de pago, y solo los que
+     * redondean lo mencionan.
+     */
+    @Test
+    void cadaClienteTieneSuFraseDePago() {
+        GeneradorClientes gen = new GeneradorClientes(new Random(41));
+        for (int i = 0; i < 300; i++) {
+            Cliente c = gen.generar(ConfiguracionNivel.deNivel(4));
+            assertTrue(c.frasePago().startsWith("Tome, le pago con "));
+            assertEquals(c.isRedondea(), c.frasePago().contains(" más para que me devuelva justo "));
+        }
     }
 
     /**

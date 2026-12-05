@@ -115,6 +115,26 @@ public abstract class Cliente {
     public abstract boolean isRedondea();
 
     /**
+     * Devuelve lo que dice el cliente cuando entrega su pago. Cada tipo de
+     * cliente lo expresa a su manera (polimorfismo) y la interfaz lo puede
+     * mostrar en un globo de texto junto al cliente. El texto se calcula con
+     * el pago actual, por lo que cambia si el cliente pide sencillo.
+     *
+     * @return frase del cliente, nunca nula
+     */
+    public abstract String frasePago();
+
+    /**
+     * Frase básica que describe las piezas con las que paga el cliente.
+     * Las subclases la usan como punto de partida de su frase.
+     *
+     * @return texto como "Tome, le pago con un billete de $10.000."
+     */
+    protected String fraseBase() {
+        return "Tome, le pago con " + describir(pago) + ".";
+    }
+
+    /**
      * Devuelve la paciencia inicial del cliente.
      *
      * @return paciencia máxima en segundos
@@ -256,5 +276,53 @@ public abstract class Cliente {
                 }
             }
         }
+    }
+
+    /**
+     * Indica si el pago tiene alguna pieza sobrante, es decir, si se puede
+     * retirar un billete o moneda y aun así cubrir el total (regla R4).
+     *
+     * @param pago  efectivo a revisar
+     * @param total total de la compra
+     * @return {@code true} si sobra al menos una pieza
+     */
+    protected static boolean tienePiezasSobrantes(Efectivo pago, int total) {
+        for (Denominacion d : Denominacion.values()) {
+            if (pago.cantidad(d) > 0) {
+                Efectivo menos = pago.copia();
+                menos.quitar(d);
+                if (menos.total() >= total) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Describe un efectivo en palabras, de la pieza de mayor valor a la de
+     * menor valor.
+     *
+     * @param efectivo efectivo a describir
+     * @return texto como "un billete de $10.000 y 3 monedas de $100"
+     */
+    protected static String describir(Efectivo efectivo) {
+        List<String> partes = new ArrayList<>();
+        for (Denominacion d : Denominacion.values()) {
+            int n = efectivo.cantidad(d);
+            if (n == 0) {
+                continue;
+            }
+            if (n == 1) {
+                partes.add((d.esBillete() ? "un billete" : "una moneda") + " de " + d.getEtiqueta());
+            } else {
+                partes.add(n + (d.esBillete() ? " billetes" : " monedas") + " de " + d.getEtiqueta());
+            }
+        }
+        if (partes.size() <= 1) {
+            return String.join("", partes);
+        }
+        String ultima = partes.remove(partes.size() - 1);
+        return String.join(", ", partes) + " y " + ultima;
     }
 }
