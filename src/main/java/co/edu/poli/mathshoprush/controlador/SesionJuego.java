@@ -85,9 +85,11 @@ public final class SesionJuego {
      * Abre la siguiente jornada de la partida.
      * <p>
      * En la primera jornada la caja abre con la base inicial del juego
-     * (R19). En las siguientes, mientras no exista la pantalla de
-     * preparación de la caja, se retira de la caja fuerte una base igual a
-     * la inicial si el saldo alcanza, o se abre sin base si no (R20).
+     * (R19). En las siguientes, esta versión retira de la caja fuerte una
+     * base igual a la inicial si el saldo alcanza, o abre sin base si no
+     * (R20), sin preguntarle nada al jugador. La pantalla de preparación de
+     * la caja usa {@link #iniciarJornada(Efectivo)}, que sí respeta lo que
+     * el jugador eligió.
      * </p>
      *
      * @return la jornada abierta
@@ -102,6 +104,23 @@ public final class SesionJuego {
         if (base.total() > partida.getSaldoCajaFuerte()) {
             base = new Efectivo();
         }
+        return partida.iniciarJornada(base);
+    }
+
+    /**
+     * Abre la siguiente jornada con la base que el jugador eligió en la
+     * pantalla de preparación de la caja (R20). En la primera jornada se
+     * ignora la base y la caja abre con la base inicial del juego (R19).
+     *
+     * @param base efectivo que se retira de la caja fuerte; puede ser
+     *             {@code null} o vacío para abrir sin base
+     * @return la jornada abierta
+     * @throws IllegalStateException    si la partida ya se completó o hay una
+     *                                  jornada sin cerrar
+     * @throws IllegalArgumentException si el valor de la base supera el saldo
+     *                                  de la caja fuerte
+     */
+    public Jornada iniciarJornada(Efectivo base) {
         return partida.iniciarJornada(base);
     }
 
