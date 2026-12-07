@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="co.edu.poli.mathshoprush.controlador.PreparacionController"
+            style="-fx-font-size: 14px;">
+   <!-- Arriba: nivel y día que se va a jugar -->
+   <top>
+      <HBox alignment="CENTER_LEFT" style="-fx-background-color: #f2e3c6;">
+         <padding><Insets bottom="12.0" left="20.0" right="20.0" top="12.0" /></padding>
+         <children>
+            <Label fx:id="lblTitulo" style="-fx-font-size: 22px; -fx-font-weight: bold;" />
+         </children>
+      </HBox>
+   </top>
+   <!-- Centro: las denominaciones a la izquierda y el resumen de la base a la derecha -->
+   <center>
+      <HBox spacing="40.0">
+         <padding><Insets bottom="10.0" left="20.0" right="20.0" top="15.0" /></padding>
+         <children>
+            <VBox spacing="10.0" prefWidth="430.0">
+               <children>
+                  <Label text="Elige los billetes y monedas que llevarás a la caja" wrapText="true"
+                         style="-fx-font-size: 16px; -fx-font-weight: bold;" />
+                  <VBox fx:id="panelDenominaciones" spacing="6.0" />
+               </children>
+            </VBox>
+            <VBox spacing="14.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label fx:id="lblSaldo" wrapText="true" style="-fx-font-size: 16px;" />
+                  <Label fx:id="lblBase" wrapText="true" style="-fx-font-size: 22px; -fx-font-weight: bold;" />
+                  <Label text="Piensa qué billetes y monedas vas a necesitar para dar vuelto: tener monedas pequeñas ayuda a dar el vuelto exacto."
+                         wrapText="true" style="-fx-text-fill: #1f5f8b;" />
+                  <Label fx:id="lblAviso" wrapText="true" style="-fx-text-fill: #b45f06; -fx-font-weight: bold;" />
+                  <Button fx:id="btnBaseInicial" onAction="#usarBaseInicial" />
+                  <Button text="Vaciar la base" onAction="#vaciar" />
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+   </center>
+   <!-- Abajo: abrir la tienda -->
+   <bottom>
+      <HBox alignment="CENTER_RIGHT" style="-fx-background-color: #d9e7d1;">
+         <padding><Insets bottom="12.0" left="20.0" right="20.0" top="12.0" /></padding>
+         <children>
+            <Button text="Abrir la tienda" onAction="#abrirTienda" prefWidth="220.0" style="-fx-font-size: 18px;" />
+         </children>
+      </HBox>
+   </bottom>
+</BorderPane>

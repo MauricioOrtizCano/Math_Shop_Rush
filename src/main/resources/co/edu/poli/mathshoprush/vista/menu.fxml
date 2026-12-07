@@ -5,12 +5,22 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" spacing="30.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox alignment="CENTER" spacing="18.0" style="-fx-background-color: #f2e3c6;"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="co.edu.poli.mathshoprush.controlador.MenuController">
    <children>
-      <Label text="Math Shop Rush" style="-fx-font-size: 40px; -fx-font-weight: bold;" />
-      <Label text="¡Atiende la tienda y da el vuelto correcto!" style="-fx-font-size: 18px;" />
-      <Button text="Jugar" onAction="#jugar" style="-fx-font-size: 20px;" prefWidth="200.0" />
+      <Label text="Math Shop Rush" style="-fx-font-size: 46px; -fx-font-weight: bold; -fx-text-fill: #5a3b1a;" />
+      <Label text="¡Atiende la tienda y da el vuelto correcto!" style="-fx-font-size: 20px;" />
+      <Label text="Practica sumas y restas con billetes y monedas colombianos"
+             style="-fx-font-size: 14px; -fx-text-fill: #555555;" />
+      <VBox alignment="CENTER" spacing="12.0">
+         <padding><Insets top="20.0" /></padding>
+         <children>
+            <Button text="Jugar" onAction="#jugar" prefWidth="240.0" style="-fx-font-size: 22px;" />
+            <Button text="¿Cómo se juega?" onAction="#comoJugar" prefWidth="240.0" style="-fx-font-size: 16px;" />
+            <Button text="Salir" onAction="#salir" prefWidth="240.0" style="-fx-font-size: 16px;" />
+         </children>
+      </VBox>
    </children>
    <padding>
       <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
