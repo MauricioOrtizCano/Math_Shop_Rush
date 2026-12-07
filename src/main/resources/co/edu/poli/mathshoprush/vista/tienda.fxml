@@ -44,7 +44,9 @@
                   </HBox>
                   <Label text="Productos:" style="-fx-font-weight: bold;" />
                   <VBox fx:id="panelProductos" spacing="4.0" />
-                  <Label fx:id="lblPago" wrapText="true" />
+                  <!-- Globo de texto: lo que dice el cliente al pagar -->
+                  <Label fx:id="lblPago" wrapText="true" maxWidth="520.0"
+                         style="-fx-background-color: #fffdf5; -fx-background-radius: 16; -fx-border-color: #c9b27c; -fx-border-radius: 16; -fx-border-width: 1.5; -fx-padding: 10 16 10 16; -fx-font-size: 15px;" />
                   <HBox alignment="CENTER_LEFT" spacing="10.0">
                      <children>
                         <Label text="Total de la compra: $" />
