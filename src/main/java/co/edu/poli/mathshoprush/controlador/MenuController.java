@@ -25,6 +25,13 @@ public class MenuController {
             "6. Al final del día, alcanza la meta de ganancias para pasar al siguiente nivel.");
 
     /**
+     * Crea el controlador del menú. Lo crea {@link javafx.fxml.FXMLLoader}
+     * al cargar {@code menu.fxml}.
+     */
+    public MenuController() {
+    }
+
+    /**
      * Empieza una partida nueva y abre la tienda en la primera jornada
      * cuando el jugador presiona "Jugar".
      *

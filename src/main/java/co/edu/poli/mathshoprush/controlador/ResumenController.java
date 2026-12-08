@@ -100,6 +100,14 @@ public class ResumenController {
     private Button btnSiguiente;
 
     /**
+     * Crea el controlador del resumen de la jornada. Lo crea
+     * {@link javafx.fxml.FXMLLoader} al cargar {@code resumen.fxml}; los
+     * resultados se muestran después, en {@link #initialize()}.
+     */
+    public ResumenController() {
+    }
+
+    /**
      * Llena la pantalla con el resumen de la última jornada. JavaFX lo
      * llama después de cargar el FXML.
      */

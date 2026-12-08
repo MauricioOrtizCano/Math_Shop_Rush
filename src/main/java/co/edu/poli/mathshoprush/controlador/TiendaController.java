@@ -140,6 +140,15 @@ public class TiendaController {
     private boolean cerrando;
 
     /**
+     * Crea el controlador de la tienda. Lo crea
+     * {@link javafx.fxml.FXMLLoader} al cargar {@code tienda.fxml}; la
+     * jornada y el ciclo de juego se preparan después, en
+     * {@link #initialize()}.
+     */
+    public TiendaController() {
+    }
+
+    /**
      * Prepara la pantalla y arranca el ciclo de juego. JavaFX lo llama
      * después de cargar el FXML.
      */
