@@ -28,7 +28,7 @@ Proyecto grupal del módulo **Paradigmas de Programación**, programa de Ingenie
 - [x] Modelo y lógica de negocio con pruebas unitarias (Entrega 2)
 - [x] Interfaz gráfica e integración (Entrega 3)
 - [x] Diagrama de clases y documentación Javadoc
-- [ ] Sustentación
+- [x] Sustentación
 
 ## Cómo se juega
 
