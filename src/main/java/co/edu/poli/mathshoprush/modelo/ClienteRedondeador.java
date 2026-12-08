@@ -98,17 +98,21 @@ public class ClienteRedondeador extends Cliente {
      * El cliente redondeador entrega su pago y dice cuánto puso de más para
      * que el vuelto quede redondo. Si ya pidió sencillo, solo describe su
      * pago.
+     * <p>
+     * La frase no dice el valor del vuelto: el globo se muestra mientras el
+     * jugador calcula el total, y con ese valor podría obtener el total
+     * restándolo del pago sin sumar los productos.
+     * </p>
      *
      * @return frase como "Tome, le pago con un billete de $10.000 y 3
-     *         monedas de $100. Le doy $300 más para que me devuelva justo
-     *         $5.000."
+     *         monedas de $100. Le doy $300 más para que el vuelto quede
+     *         redondo."
      */
     @Override
     public String frasePago() {
         if (montoRedondeo > 0) {
             return fraseBase() + " Le doy " + FormatoDinero.formatear(montoRedondeo)
-                    + " más para que me devuelva justo "
-                    + FormatoDinero.formatear(getVueltoEsperado()) + ".";
+                    + " más para que el vuelto quede redondo.";
         }
         return fraseBase();
     }

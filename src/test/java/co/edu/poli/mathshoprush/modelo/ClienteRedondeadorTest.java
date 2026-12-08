@@ -113,13 +113,14 @@ class ClienteRedondeadorTest {
     }
 
     /**
-     * El redondeador dice cuánto puso de más y cuánto espera de vuelto.
+     * El redondeador dice cuánto puso de más, pero no cuánto espera de
+     * vuelto, para no regalarle el total al jugador.
      */
     @Test
-    void suFraseDiceElMontoYElVuelto() {
+    void suFraseDiceElMontoSinRevelarElVuelto() {
         Cliente c = new ClienteRedondeador(1, compra(5300), pagoConRedondeo(), 300, 60);
         assertEquals("Tome, le pago con un billete de $10.000, una moneda de $200 y una moneda de $100. "
-                + "Le doy $300 más para que me devuelva justo $5.000.", c.frasePago());
+                + "Le doy $300 más para que el vuelto quede redondo.", c.frasePago());
     }
 
     /**
