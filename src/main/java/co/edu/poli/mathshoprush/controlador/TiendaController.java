@@ -73,7 +73,7 @@ public class TiendaController {
     @FXML
     private VBox panelProductos;
 
-    /** Billetes y monedas con los que paga el cliente. */
+    /** Globo de texto con lo que dice el cliente cuando paga. */
     @FXML
     private Label lblPago;
 
@@ -304,7 +304,9 @@ public class TiendaController {
         boolean entregando = cliente != null && jornada.getPaso() == PasoAtencion.ENTREGAR_VUELTO;
 
         barraPaciencia.setProgress(cliente == null ? 0 : cliente.getFraccionPaciencia());
-        lblPago.setText(cliente == null ? "" : "Paga con: " + describir(cliente.getPago()));
+        lblPago.setText(cliente == null ? "" : cliente.frasePago());
+        lblPago.setVisible(cliente != null);
+        lblPago.setManaged(cliente != null);
         lblTotalCorrecto.setText(jornada.isTotalVisible()
                 ? "Total: " + dinero(cliente.getCompra().getTotal())
                         + "   ·   Pagó: " + dinero(cliente.getPago().total())
@@ -392,30 +394,6 @@ public class TiendaController {
      */
     private void mostrarMensaje(String texto) {
         lblMensaje.setText(texto);
-    }
-
-    /**
-     * Describe un efectivo pieza por pieza, por ejemplo
-     * "2 × $5.000, $500".
-     *
-     * @param efectivo billetes y monedas que se describen
-     * @return descripción del efectivo
-     */
-    private static String describir(Efectivo efectivo) {
-        StringBuilder sb = new StringBuilder();
-        for (Denominacion d : Denominacion.values()) {
-            int n = efectivo.cantidad(d);
-            if (n > 0) {
-                if (sb.length() > 0) {
-                    sb.append(", ");
-                }
-                if (n > 1) {
-                    sb.append(n).append(" × ");
-                }
-                sb.append(d.getEtiqueta());
-            }
-        }
-        return sb.toString();
     }
 
     /**
