@@ -1,0 +1,311 @@
+@startuml diagrama-general
+' Diagrama de clases de Math Shop Rush, generado a partir del código de la rama develop.
+' Se omiten los getters simples y los campos @FXML de los controladores.
+
+set separator none
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam ArrowColor #5A4636
+skinparam class {
+  BackgroundColor #FBF6EC
+  BorderColor #8A6A4A
+  HeaderBackgroundColor #F1E2C6
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #B0471F
+  FontColor #B0471F
+}
+
+hide members
+hide circle
+left to right direction
+skinparam defaultFontSize 16
+
+package "co.edu.poli.mathshoprush" {
+  class App {
+    - {static} scene : Scene
+    + start(stage : Stage) : void
+    + {static} setRoot(fxml : String) : void
+    - {static} loadFXML(fxml : String) : Parent
+    + {static} main(args : String[]) : void
+  }
+}
+
+package "co.edu.poli.mathshoprush.controlador" {
+  class SesionJuego <<Singleton>> {
+    - {static} INSTANCIA : SesionJuego
+    - partida : Partida
+    - ultimoResumen : ResumenJornada
+    - SesionJuego()
+    + {static} getInstancia() : SesionJuego
+    + nuevaPartida() : void
+    + iniciarJornada() : Jornada
+    + iniciarJornada(base : Efectivo) : Jornada
+    + cerrarJornada() : ResumenJornada
+  }
+
+  class MenuController {
+    - jugar() : void
+    - comoJugar() : void
+    - salir() : void
+  }
+
+  class TiendaController {
+    - jornada : Jornada
+    - ciclo : AnimationTimer
+    - initialize() : void
+    - responderTotal() : void
+    - ponerEnMostrador(d : Denominacion) : void
+    - confirmarVuelto() : void
+    - pedirSencillo() : void
+    - devolverTodo() : void
+    - refrescar() : void
+    - terminarJornada() : void
+  }
+
+  class PreparacionController {
+    - preparacion : PreparacionCaja
+    - initialize() : void
+    - cambiar(d : Denominacion, agregar : boolean) : void
+    - usarBaseInicial() : void
+    - vaciar() : void
+    - abrirTienda() : void
+  }
+
+  class ResumenController {
+    - initialize() : void
+    - siguiente() : void
+  }
+}
+
+package "co.edu.poli.mathshoprush.modelo" {
+  class Partida {
+    - nivel : int
+    - jornadasJugadas : int
+    - completada : boolean
+    + {static} baseInicial() : Efectivo
+    + esPrimeraJornada() : boolean
+    + iniciarJornada(base : Efectivo) : Jornada
+    + finalizarJornada() : ResumenJornada
+  }
+
+  class Jornada {
+    + {static} REPUTACION_INICIAL : int = 100
+    + {static} MAXIMO_CLIENTES : int = 4
+    - paso : PasoAtencion
+    - estado : EstadoJornada
+    - reputacion : int
+    - ganancias : int
+    - errores : int
+    - bonificaciones : int
+    + avanzar(segundos : double) : int
+    + responderTotal(valor : int) : ResultadoTotal
+    + ponerEnMostrador(d : Denominacion) : boolean
+    + quitarDelMostrador(d : Denominacion) : boolean
+    + confirmarVuelto() : ResultadoVuelto
+    + puedeDarVuelto() : boolean
+    + pedirSencillo() : void
+    + sacarDeCajaFuerte(pedido : Efectivo) : void
+    + getResumen() : ResumenJornada
+  }
+
+  enum PasoAtencion {
+    CALCULAR_TOTAL
+    ENTREGAR_VUELTO
+  }
+  enum ResultadoTotal {
+    CORRECTO
+    INCORRECTO
+  }
+  enum ResultadoVuelto {
+    CORRECTO
+    CORRECTO_CON_BONO
+    INCORRECTO
+  }
+  enum EstadoJornada {
+    EN_CURSO
+    TERMINADA
+  }
+
+  class ConfiguracionNivel {
+    + {static} NIVEL_MINIMO : int = 1
+    + {static} NIVEL_MAXIMO : int = 4
+    - nivel : int
+    - minProductos : int
+    - maxProductos : int
+    - paso : int
+    - precioMaximo : int
+    - pacienciaSegundos : double
+    - probabilidadRedondeo : double
+    - intervaloLlegadaSegundos : double
+    - metaGanancias : int
+    + {static} deNivel(nivel : int) : ConfiguracionNivel
+  }
+
+  class GeneradorClientes {
+    - azar : Random
+    - contador : int
+    + generar(config : ConfiguracionNivel) : Cliente
+    + proximoIntervalo(config : ConfiguracionNivel) : double
+    + reiniciarNumeracion() : void
+  }
+
+  abstract class Cliente {
+    - numero : int
+    - pacienciaMaxima : double
+    - pacienciaActual : double
+    # Cliente(numero : int, compra : Compra, pago : Efectivo, paciencia : double)
+    + getVueltoEsperado() : int
+    + {abstract} isRedondea() : boolean
+    + {abstract} frasePago() : String
+    # fraseBase() : String
+    + consumirPaciencia(segundos : double) : void
+    + sinPaciencia() : boolean
+    + cambiarPago(nuevoPago : Efectivo) : void
+    # {static} generarPago(total : int, azar : Random) : Efectivo
+    # {static} tienePiezasSobrantes(pago : Efectivo, total : int) : boolean
+  }
+
+  class ClienteNormal {
+    + ClienteNormal(numero : int, compra : Compra, pago : Efectivo, paciencia : double)
+    + isRedondea() : boolean
+    + frasePago() : String
+  }
+
+  class ClienteRedondeador {
+    - montoRedondeo : int
+    + ClienteRedondeador(numero : int, compra : Compra, pago : Efectivo, montoRedondeo : int, paciencia : double)
+    + isRedondea() : boolean
+    + frasePago() : String
+    + cambiarPago(nuevoPago : Efectivo) : void
+    ~ {static} redondear(pago : Efectivo, total : int) : int
+  }
+
+  class Compra {
+    - total : int
+    + Compra(productos : List<Producto>)
+    + getTotal() : int
+  }
+
+  class Producto {
+    - nombre : String
+    - precio : int
+  }
+
+  class Efectivo {
+    - piezas : Map<Denominacion, Integer>
+    + agregar(d : Denominacion, cantidad : int) : void
+    + quitar(d : Denominacion, cantidad : int) : void
+    + agregarTodo(otro : Efectivo) : void
+    + quitarTodo(otro : Efectivo) : void
+    + contiene(otro : Efectivo) : boolean
+    + cantidad(d : Denominacion) : int
+    + total() : int
+    + totalPiezas() : int
+    + copia() : Efectivo
+    + puedeFormar(monto : int) : boolean
+    + minimoDePiezasPara(monto : int) : OptionalInt
+    + {static} conMenorCantidadDePiezas(monto : int) : Efectivo
+  }
+
+  enum Denominacion {
+    BILLETE_50000
+    BILLETE_20000
+    BILLETE_10000
+    BILLETE_5000
+    BILLETE_2000
+    MONEDA_1000
+    MONEDA_500
+    MONEDA_200
+    MONEDA_100
+    MONEDA_50
+    --
+    - valor : int
+    - billete : boolean
+    + getValor() : int
+    + esBillete() : boolean
+    + getEtiqueta() : String
+  }
+
+  class CajaFuerte {
+    - saldo : int
+    + depositar(valor : int) : void
+    + retirar(pedido : Efectivo) : void
+  }
+
+  class PreparacionCaja {
+    - saldoCajaFuerte : int
+    + getSaldoDisponible() : int
+    + puedeAgregar(d : Denominacion) : boolean
+    + agregar(d : Denominacion) : boolean
+    + quitar(d : Denominacion) : boolean
+    + vaciar() : void
+    + usarBaseInicial() : boolean
+    + getBase() : Efectivo
+  }
+
+  class ResumenJornada {
+    - nivel : int
+    - clientesAtendidos : int
+    - errores : int
+    - bonificaciones : int
+    - ganancias : int
+    - reputacionFinal : int
+    - metaGanancias : int
+    - aprobada : boolean
+    - perdidaPorReputacion : boolean
+    + isMetaCumplida() : boolean
+  }
+
+  class FormatoDinero <<utilidad>> {
+    + {static} formatear(valor : int) : String
+  }
+}
+
+' --- Herencia y anidamiento ---
+Cliente <|-- ClienteNormal
+Cliente <|-- ClienteRedondeador
+Jornada +-- PasoAtencion
+Jornada +-- ResultadoTotal
+Jornada +-- ResultadoVuelto
+Jornada +-- EstadoJornada
+
+' --- Modelo ---
+Partida *-- "1" CajaFuerte
+Partida --> "1" GeneradorClientes
+Partida --> "0..1" Jornada : jornadaActual
+Partida ..> ResumenJornada : crea
+Jornada --> "1" ConfiguracionNivel
+Jornada --> "1" GeneradorClientes
+Jornada --> "1" CajaFuerte
+Jornada *-- "2" Efectivo : caja, mostrador
+Jornada o-- "0..4" Cliente : cola
+Jornada ..> ResumenJornada : crea
+GeneradorClientes ..> Cliente : crea
+GeneradorClientes ..> ConfiguracionNivel
+Cliente *-- "1" Compra
+Cliente --> "1" Efectivo : pago
+Compra *-- "1..*" Producto
+Efectivo --> Denominacion
+PreparacionCaja *-- "1" Efectivo : base
+
+' --- Controlador ---
+SesionJuego --> "1" SesionJuego : INSTANCIA
+SesionJuego --> "1" Partida
+SesionJuego --> "0..1" ResumenJornada : ultimoResumen
+MenuController ..> SesionJuego
+TiendaController ..> SesionJuego
+TiendaController --> "1" Jornada
+PreparacionController ..> SesionJuego
+PreparacionController --> "1" PreparacionCaja
+ResumenController ..> SesionJuego
+
+
+
+@enduml
