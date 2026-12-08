@@ -113,7 +113,7 @@ class GeneradorClientesTest {
         for (int i = 0; i < 300; i++) {
             Cliente c = gen.generar(ConfiguracionNivel.deNivel(4));
             assertTrue(c.frasePago().startsWith("Tome, le pago con "));
-            assertEquals(c.isRedondea(), c.frasePago().contains(" más para que me devuelva justo "));
+            assertEquals(c.isRedondea(), c.frasePago().contains(" más para que el vuelto quede redondo."));
         }
     }
 
