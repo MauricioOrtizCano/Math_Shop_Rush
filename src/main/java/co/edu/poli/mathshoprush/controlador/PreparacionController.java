@@ -89,6 +89,14 @@ public class PreparacionController {
     }
 
     /**
+     * Crea el controlador de la preparación de la caja. Lo crea
+     * {@link javafx.fxml.FXMLLoader} al cargar {@code preparacion.fxml}; la
+     * pantalla se arma después, en {@link #initialize()}.
+     */
+    public PreparacionController() {
+    }
+
+    /**
      * Prepara la pantalla con la caja fuerte de la partida en curso. JavaFX lo
      * llama después de cargar el FXML.
      */

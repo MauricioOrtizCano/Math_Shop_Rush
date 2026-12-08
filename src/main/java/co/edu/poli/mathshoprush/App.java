@@ -37,6 +37,14 @@ public class App extends Application {
     private static Scene scene;
 
     /**
+     * Crea la aplicación. No se llama directamente: JavaFX crea la
+     * instancia al ejecutar {@link #main(String[])} y luego llama a
+     * {@link #start(Stage)}.
+     */
+    public App() {
+    }
+
+    /**
      * Abre la ventana del juego mostrando el menú de inicio. La ventana se
      * ajusta al área disponible de la pantalla (sin la barra de tareas) y
      * aparece centrada, para que siempre se vea completa y se pueda mover.

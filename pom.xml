@@ -57,6 +57,21 @@
                     <useModulePath>false</useModulePath>
                 </configuration>
             </plugin>
+            <plugin>
+                <!-- Documentación: mvn javadoc:javadoc (queda en target/reports/apidocs) -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.11.2</version>
+                <configuration>
+                    <show>private</show>
+                    <encoding>UTF-8</encoding>
+                    <charset>UTF-8</charset>
+                    <docencoding>UTF-8</docencoding>
+                    <doctitle>Math Shop Rush — Documentación</doctitle>
+                    <windowtitle>Math Shop Rush</windowtitle>
+                    <bottom>Math Shop Rush · Paradigmas de Programación · Politécnico Grancolombiano · 2026</bottom>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
