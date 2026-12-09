@@ -19,7 +19,7 @@ Proyecto grupal del módulo **Paradigmas de Programación**, programa de Ingenie
 | Cristian Mauricio Ortiz Cano | Líder del proyecto: configuración del repositorio y del entorno, arquitectura, revisión e integración de código, ajustes del modelo a las reglas del juego, base de la interfaz (sesión del juego, menú, tienda y resumen), diagrama de clases y Javadoc |
 | Andres Felipe Ruiz Triviño | Modelo inicial y sus pruebas unitarias, comportamiento de los tipos de cliente (herencia y polimorfismo), pantalla de preparación de la caja, mejoras del menú y del resumen, y globo de texto del cliente |
 | Camila Bayona | Primera configuración del Javadoc durante la Entrega 2 (rama `chore/configurar-javadoc`, no integrada a la versión final) |
-| Nicoll | Primera versión del diagrama de clases y propuesta de presentación en Canva (no integradas a la versión final) |
+| Nicoll Nova Ramos | Primera versión del diagrama de clases y propuesta de presentación en Canva (no integradas a la versión final) |
 
 ## Estado del proyecto
 
